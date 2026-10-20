@@ -91,6 +91,51 @@ Membangun Convolutional Neural Network (CNN) dari dasar menggunakan NumPy untuk 
 - **Implementasi CNN Lengkap dari Nol**: Alur forward pass konvolusi, aktivasi, dan perambatan balik gradien (*backpropagation*) ke bobot kernel konvolusi menggunakan operasi array NumPy murni.
 - **Efisiensi Parameter**: Perbandingan drastis efisiensi jumlah bobot antara arsitektur Dense/Linear konvensional dan Convolutional Layer.
 
+### [Bab 11: Neural Networks That Understand Language — king – man + woman == ?](Bab11_Neural_Networks_That_Understand_Language.ipynb)
+Membahas pemrosesan bahasa alami (Natural Language Processing / NLP) dan representasi semantik kata:
+- **Tantangan Memahami Bahasa**: Batasan representasi One-Hot dan Bag of Words (BoW) yang mengabaikan korelasi antar-kata dan urutan kalimat.
+- **Embedding Layer**: Pemanfaatan matriks bobot perantara sebagai *lookup table* untuk memetakan indeks kata ke dalam vektor ruang kontinu padat (*dense continuous vector space*).
+- **Pembelajaran Semantik dan Word2Vec**:
+  - Konsep prediksi kata sekitar (*fill-in-the-blank*) dengan teknik *Negative Sampling* untuk efisiensi komputasi.
+  - Alasan geometris di balik aritmatika vektor kata: Hubungan analogi semantik ($king - man + woman \approx queen$).
+- **Analisis Sentimen pada IMDB**: Pelatihan model klasifikasi sentimen ulasan film dan interpretasi bobot embedding kata.
+
+### [Bab 12: Neural Networks That Write Like Shakespeare — Recurrent Layers for Variable-Length Data](Bab12_Neural_Networks_That_Write_Like_Shakespeare.ipynb)
+Membahas arsitektur Recurrent Neural Network (RNN) untuk menangani data berurutan (*sequential data*) dengan panjang bervariasi:
+- **Tantangan Sekuensial**: Mengapa jaringan feedforward standar kesulitan menangani data sekuens yang panjangnya berubah-ubah dan memiliki ketergantungan temporal.
+- **Konsep Hidden State dan Transition Matrix**: Penyimpanan memori internal konteks masa lalu melalui perkalian matriks transisi berulang pada tiap langkah waktu (*time-step*).
+- **Forward Propagation Berurutan**: Mekanisme perambatan maju input sekuensial dengan panjang sembarang menggunakan loop temporal.
+- **Backpropagation Through Time (BPTT)**: Perhitungan gradien error yang merambat mundur melintasi waktu untuk memperbarui bobot input-ke-hidden dan hidden-ke-hidden.
+- **Pemodelan Karakter Bahasa**: Pelatihan model RNN karakter untuk prediksi karakter berikutnya dan evaluasi metrik *Perplexity*.
+
+### [Bab 13: Introducing Automatic Optimization — Let's Build a Deep Learning Framework](Bab13_Introducing_Automatic_Optimization.ipynb)
+Membangun framework deep learning mandiri dari nol dengan kapabilitas *Automatic Differentiation* (Autograd):
+- **Abstraksi Tensor dan Dynamic Computation Graph**: Pembuatan kelas `Tensor` kustom yang melacak dependensi operasi graf komputasi dinamis secara otomatis.
+- **Autograd Engine**: Propagasi otomatis gradien mundur untuk berbagai operasi dasar aljabar linear (`+`, `-`, `*`, perkalian matriks `mm`, `transpose`, `sum`, `expand`).
+- **Penanganan Gradient Accumulation**: Mekanisme akumulasi gradien pada tensor yang digunakan berulang kali (*branching computation graph*).
+- **Modul Layer dan Optimizer**:
+  - Pembangunan kelas dasar `Layer`, `Linear`, `Sequential`, fungsi loss (`MSELoss`, `CrossEntropyLoss`), serta aktivasi non-linear (`Tanh`, `Sigmoid`, `Relu`).
+  - Pembuatan optimizer otomatis `SGD` untuk pembaruan bobot model.
+  - Implementasi komponen `Embedding` dan `RNNCell` di dalam arsitektur framework buatan sendiri.
+
+### [Bab 14: Learning to Write Like Shakespeare — Long Short-Term Memory (LSTM)](Bab14_Learning_to_Write_Like_Shakespeare.ipynb)
+Membahas arsitektur Long Short-Term Memory (LSTM) untuk mengatasi degradasi gradien pada sekuens panjang:
+- **Vanishing dan Exploding Gradient**: Masalah matematis peluruhan atau ledakan nilai gradien saat sinyal error dirambatkan mundur melewati banyak time-step pada RNN sederhana.
+- **Truncated Backpropagation Through Time (TBPTT)**: Strategi pemotongan aliran perambatan gradien untuk menjaga stabilitas pelatihan pada dokumen teks panjang.
+- **Arsitektur dan Gerbang LSTM (Gating Mechanism)**:
+  - Konsep *Cell State* sebagai jalan bebas hambatan informasi (*information highway*).
+  - Mekanisme perlindungan memori: *Forget Gate* (informasi yang dibuang), *Input Gate* (informasi baru yang disimpan), dan *Output Gate* (informasi yang dikeluarkan ke hidden state).
+- **Implementasi Layer LSTM**: Penulisan layer LSTM di dalam mini-framework Bab 13 dan pelatihan model bahasa karakter bergaya teks Shakespeare.
+
+### [Bab 15: Deep Learning on Unseen Data — Introducing Federated Learning](Bab15_Deep_Learning_on_Unseen_Data.ipynb)
+Membahas teknik privasi dan komputasi terdistribusi dalam deep learning:
+- **Tantangan Privasi Data**: Risiko kebocoran data sensitif saat data pengguna dikumpulkan secara terpusat (*centralized learning*).
+- **Federated Learning**: Pelatihan model terdesentralisasi di mana data pelatihan tetap berada pada masing-masing klien (*edge devices*) dan hanya pembaruan gradien/bobot yang dikirimkan ke server agregasi (*Federated Averaging*).
+- **Vulnerabilitas Privasi dan Penyerangan**: Demonstrasi rekonstruksi data pengguna (*gradient inversion / data sniffing*) dari gradien mentah.
+- **Teknik Perlindungan Privasi Kriptografis**:
+  - *Randomized Response* dan *Differential Privacy*: Penambahan noise acak terukur untuk melindungi privasi individu.
+  - *Secure Aggregation* dan *Homomorphic Encryption*: Penerapan skema enkripsi Paillier via library `phe` sehingga server dapat menjumlahkan pembaruan model secara terenkripsi tanpa dapat melihat bobot mentah individual milik klien.
+
 ---
 
 ## Dataset dan Studi Kasus yang Digunakan
@@ -101,6 +146,10 @@ Implementasi kode pada notebook menggunakan data sintetis maupun data riil untuk
 - **MNIST Handwritten Digits**: Dataset gambar grayscale berukuran 28x28 piksel berisi digit tulisan tangan (0-9) untuk klasifikasi citra multikelas, evaluasi regularisasi dropout/batching, aktivasi tanh/softmax, dan arsitektur CNN (Bab 5, 8, 9, 10).
 - **Streetlight Problem**: Dataset logika 3 lampu jalanan biner untuk mensimulasikan korelasi langsung, korelasi saling bertentangan, serta korelasi non-linear/kondisional yang memerlukan hidden layer dan fungsi aktivasi (Bab 6).
 - **Synthetic 8x8 Pattern & Edge Kernels**: Citra sintetis sederhana dan filter konvolusi 3x3 untuk mendemonstrasikan deteksi tepi horizontal, vertikal, dan diagonal secara visual (Bab 10).
+- **IMDB Movie Reviews**: Kumpulan 25.000 ulasan film untuk pemodelan analisis sentimen, perbandingan Bag-of-Words vs. Embedding, dan pembelajaran semantik Word2Vec (Bab 11).
+- **bAbI Tasks Dataset**: Sekuens cerita pendek untuk demonstrasi pemrosesan sekuens temporal menggunakan RNN (Bab 12).
+- **Shakespeare Play Scripts**: Korpus teks drama karya William Shakespeare untuk pemodelan karakter bahasa (*character language modeling*) menggunakan RNN dan LSTM (Bab 12, 14).
+- **Enron Spam Detection Dataset**: Dataset email spam vs ham untuk simulasi pembelajaran terdistribusi Federated Learning dan enkripsi homomorfik (Bab 15).
 
 ---
 
@@ -111,6 +160,7 @@ Proyek ini dibangun secara mandiri (*from scratch*) tanpa framework deep learnin
 - **Python 3**: Bahasa pemrograman utama.
 - **NumPy**: Komputasi numerik, aljabar linear, representasi array n-dimensi, dan operasi dot/outer product.
 - **matplotlib**: Visualisasi kurva loss/akurasi pelatihan, bobot filter, dan representasi spasial (Bab 8, 9, 10).
+- **phe (Python Paillier)**: Pustaka enkripsi homomorfik parsial (*Partially Homomorphic Encryption*) untuk simulasi agregasi aman pada Federated Learning (Bab 15).
 - **scikit-learn** (atau **keras**): Pengunduhan dataset MNIST (`fetch_openml` / `keras.datasets`) sebagai data input evaluasi model (Bab 8, 9, 10).
 - **Jupyter Notebook**: Lingkungan interaktif untuk dokumentasi, penjelasan formula matematika, dan eksekusi kode.
 
@@ -133,11 +183,11 @@ Proyek ini dibangun secara mandiri (*from scratch*) tanpa framework deep learnin
 
 3. **Install dependensi yang diperlukan**:
    ```bash
-   pip install numpy matplotlib scikit-learn jupyter
+   pip install numpy matplotlib scikit-learn phe jupyter
    ```
 
 4. **Jalankan Jupyter Notebook**:
    ```bash
    jupyter notebook
    ```
-   Buka berkas notebook bab yang ingin dipelajari (misalnya `Bab1_Introducing_Deep_Learning.ipynb` hingga `Bab10_Neural_Learning_About_Edges_and_Corners.ipynb`).
+   Buka berkas notebook bab yang ingin dipelajari (misalnya `Bab1_Introducing_Deep_Learning.ipynb` hingga `Bab15_Deep_Learning_on_Unseen_Data.ipynb`).
