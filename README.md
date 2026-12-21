@@ -163,10 +163,15 @@ Proyek ini dibangun secara mandiri (*from scratch*) tanpa framework deep learnin
 - **phe (Python Paillier)**: Pustaka enkripsi homomorfik parsial (*Partially Homomorphic Encryption*) untuk simulasi agregasi aman pada Federated Learning (Bab 15).
 - **scikit-learn** (atau **keras**): Pengunduhan dataset MNIST (`fetch_openml` / `keras.datasets`) sebagai data input evaluasi model (Bab 8, 9, 10).
 - **Jupyter Notebook**: Lingkungan interaktif untuk dokumentasi, penjelasan formula matematika, dan eksekusi kode.
+- **google-colab-cli**: Menjalankan notebook di runtime CPU Google Colab langsung dari terminal (`colab new`, `colab exec`, `colab stop`).
 
 ---
 
 ## Cara Menjalankan Proyek
+
+Semua notebook cukup dijalankan dengan CPU karena seluruh model ditulis dengan NumPy. Kelima belas bab selesai dalam sekitar 2 jam di runtime CPU Colab. Yang paling lama adalah Bab 10 (sekitar 75 menit, CNN NumPy pada MNIST), Bab 14 (sekitar 17 menit, LSTM tingkat karakter), dan Bab 15 (sekitar 9 menit, termasuk enkripsi homomorfik). Bab lain selesai dalam hitungan detik sampai beberapa menit.
+
+### Opsi A: Google Colab lewat google-colab-cli (cara yang dipakai di repositori ini)
 
 1. **Clone repositori ini**:
    ```bash
@@ -174,20 +179,32 @@ Proyek ini dibangun secara mandiri (*from scratch*) tanpa framework deep learnin
    cd grokking-Deep-Learning
    ```
 
-2. **Siapkan virtual environment (opsional tetapi disarankan)**:
+2. **Pasang google-colab-cli dan login** (ikuti petunjuk di [repositori resminya](https://github.com/googlecolab/google-colab-cli)), lalu buat runtime CPU:
+   ```bash
+   colab new -s cpu
+   ```
+
+3. **Jalankan notebook**; output tersimpan ke berkas `*_output.ipynb`:
+   ```bash
+   colab exec -s cpu --timeout 0 -f Bab9_Modeling_Probabilities_and_Nonlinearities.ipynb
+   ```
+   Kernel di satu sesi dipakai bersama, jadi jalankan `colab restart-kernel -s cpu` sebelum pindah ke notebook bab lain agar variabel dari bab sebelumnya tidak terbawa.
+
+4. **Hentikan runtime** setelah selesai supaya kuota tidak terpakai:
+   ```bash
+   colab stop -s cpu
+   ```
+
+### Opsi B: Colab di browser atau Jupyter lokal
+
+1. Buka notebook di Google Colab (*File → Upload notebook*), atau jalankan secara lokal.
+2. Untuk lokal, siapkan environment dan dependensi:
    ```bash
    python3 -m venv venv
-   source venv/bin/activate  # Untuk Linux/macOS
-   # venv\Scripts\activate   # Untuk Windows
-   ```
-
-3. **Install dependensi yang diperlukan**:
-   ```bash
+   source venv/bin/activate  # Linux/macOS
    pip install numpy matplotlib scikit-learn phe jupyter
-   ```
-
-4. **Jalankan Jupyter Notebook**:
-   ```bash
    jupyter notebook
    ```
-   Buka berkas notebook bab yang ingin dipelajari (misalnya `Bab1_Introducing_Deep_Learning.ipynb` hingga `Bab15_Deep_Learning_on_Unseen_Data.ipynb`).
+3. Bab 15 memasang `phe` di sel pertamanya. Bab 8–10 mengunduh MNIST lewat `fetch_openml`, dan Bab 11–15 mengunduh data teks dari repositori GitHub resmi buku, jadi pastikan ada koneksi internet.
+
+Seluruh sel kode sudah tersimpan bersama output eksekusinya (*pre-computed outputs*), jadi notebook bisa dibaca tanpa dijalankan ulang. Output di notebook dihasilkan di runtime CPU Colab (Python 3.13, NumPy 2.4.6) pada Desember 2026. Bobot awal yang diacak tanpa seed tetap bisa membuat angka loss dan akurasi sedikit berbeda setiap kali dijalankan.
